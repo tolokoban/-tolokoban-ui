@@ -3,7 +3,6 @@
     --custom-color-text: var(--theme-color-on-neutral-2);
     --custom-color-highlight-back: var(--theme-color-primary-5);
     --custom-color-highlight-text: var(--theme-color-on-primary-5);
-    --custom-color-border: var(--custom-color-highlight-back);
     --custom-border-radius: 4px;
     /* The unit is mandatory: calc() can't add a length to a unitless 0. */
     --custom-outline: 0px;
@@ -39,38 +38,52 @@
 
             >button,
             >div {
-                border: var(--custom-outline) solid var(--custom-color-border);
-                border-left: var(--custom-highlight-edge) solid var(--custom-color-border);
-                border-right: none;
                 border-radius: var(--custom-border-radius) 0 0 var(--custom-border-radius);
                 font-weight: bold;
                 z-index: 2;
             }
 
             >div {
+                border: var(--custom-outline) solid var(--custom-color-highlight-back);
+                border-left: var(--custom-highlight-edge) solid var(--custom-color-highlight-back);
+                border-right: none;
                 transform: translateX(var(--custom-outline));
             }
 
             >button {
-                box-shadow: -.25em 0 .25em #0007 inset;
+                padding: calc(0.5em + var(--custom-outline)) 0 calc(0.5em + var(--custom-outline)) var(--custom-outline);
+
+                &::after {
+                    inset: 0 0 0 auto;
+                    width: 0.5em;
+                    height: auto;
+                    background: linear-gradient(to left, #0007, transparent);
+                }
             }
 
             &.opposite {
 
                 >button,
                 >div {
-                    border: var(--custom-outline) solid var(--custom-color-border);
-                    border-left: none;
-                    border-right: var(--custom-highlight-edge) solid var(--custom-color-border);
                     border-radius: 0 var(--custom-border-radius) var(--custom-border-radius) 0;
                 }
 
                 >div {
+                    border: var(--custom-outline) solid var(--custom-color-highlight-back);
+                    border-left: none;
+                    border-right: var(--custom-highlight-edge) solid var(--custom-color-highlight-back);
                     transform: translateX(calc(0px - var(--custom-outline)));
                 }
 
                 >button {
-                    box-shadow: .25em 0 .25em #0007 inset;
+                    padding: calc(0.5em + var(--custom-outline)) var(--custom-outline) calc(0.5em + var(--custom-outline)) 0;
+
+                    &::after {
+                        inset: 0 auto 0 0;
+                        width: 0.5em;
+                        height: auto;
+                        background: linear-gradient(to right, #0007, transparent);
+                    }
                 }
             }
         }
@@ -102,19 +115,24 @@
 
             >button,
             >div {
-                border-bottom: var(--custom-highlight-edge) solid var(--custom-color-border);
-                border-top: none;
                 border-radius: 0 0 var(--custom-border-radius) var(--custom-border-radius);
             }
 
             >div {
+                border-bottom: var(--custom-highlight-edge) solid var(--custom-color-highlight-back);
+                border-top: none;
                 transform: translateY(calc(0px - var(--custom-outline)));
             }
 
             >button {
                 /* Stick to the panel: because of wrap-reverse, the end is on its side. */
                 align-self: flex-end;
-                box-shadow: 0 .25em .25em #0007 inset;
+                padding: 0 calc(0.5em + var(--custom-outline)) var(--custom-outline);
+
+                &::after {
+                    inset: 0 0 auto 0;
+                    background: linear-gradient(to bottom, #0007, transparent);
+                }
             }
         }
 
@@ -123,31 +141,42 @@
             font: inherit;
             background: var(--custom-color-back);
             color: var(--custom-color-text);
-            border: var(--custom-outline) solid var(--custom-color-border);
-            border-top: var(--custom-highlight-edge) solid var(--custom-color-border);
-            border-bottom: none;
             border-radius: var(--custom-border-radius) var(--custom-border-radius) 0 0;
             font-weight: bold;
             z-index: 2;
         }
 
         >div {
+            border: var(--custom-outline) solid var(--custom-color-highlight-back);
+            border-top: var(--custom-highlight-edge) solid var(--custom-color-highlight-back);
+            border-bottom: none;
             transform: translateY(var(--custom-outline));
         }
 
         >button {
             cursor: pointer;
+            position: relative;
             /*
-             * No visible border, but it still takes the space of the outline,
-             * to keep the same size when the tab becomes the current one.
+             * No border, but the padding takes the space of the outline, to
+             * keep the same size when the tab becomes the current one.
              * Only the highlight makes the current tab bigger.
              */
-            --custom-color-border: transparent;
+            border: none;
+            padding: var(--custom-outline) calc(0.5em + var(--custom-outline)) 0;
             --custom-highlight-edge: var(--custom-outline);
             transition: all 0.2s;
-            /* The shadow is always on the side of the panel. */
-            box-shadow: 0 -.25em .25em #0007 inset;
+            box-shadow: none;
             filter: brightness(75%);
+
+            /* Simulate the shadow of the panel, always on its side. */
+            &::after {
+                content: "";
+                position: absolute;
+                inset: auto 0 0 0;
+                height: 0.5em;
+                background: linear-gradient(to top, #0007, transparent);
+                pointer-events: none;
+            }
 
             &:hover,
             &:active {
