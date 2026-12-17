@@ -3,9 +3,13 @@
     --custom-color-text: var(--theme-color-on-neutral-2);
     --custom-color-highlight-back: var(--theme-color-primary-5);
     --custom-color-highlight-text: var(--theme-color-on-primary-5);
+    --custom-color-border: var(--custom-color-highlight-back);
     --custom-border-radius: 4px;
-    --custom-outline: 0;
+    /* The unit is mandatory: calc() can't add a length to a unitless 0. */
+    --custom-outline: 0px;
     --custom-highlight: 4px;
+    /* On the highlighted side, the highlight is added to the outline. */
+    --custom-highlight-edge: calc(var(--custom-outline) + var(--custom-highlight));
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -17,72 +21,71 @@
     &.vertical {
         flex-direction: row;
 
-        > header {
+        >header {
             /* flex-direction: column; */
             flex-direction: column;
 
-            > button,
-            > div {
+            >button,
+            >div {
                 color: inherit;
                 writing-mode: vertical-rl;
                 text-orientation: mixed;
                 max-height: none;
                 height: auto;
-                width: calc(2em + var(--custom-highlight));
-                max-width: calc(2em + var(--custom-highlight));
+                width: calc(2em + var(--custom-highlight-edge));
+                max-width: calc(2em + var(--custom-highlight-edge));
                 padding: 0.5em 0;
             }
 
-            > div {
-                border: var(--custom-outline) solid
-                    var(--custom-color-highlight-back);
-                border-left: var(--custom-highlight) solid
-                    var(--custom-color-highlight-back);
+            >button,
+            >div {
+                border: var(--custom-outline) solid var(--custom-color-border);
+                border-left: var(--custom-highlight-edge) solid var(--custom-color-border);
                 border-right: none;
-                border-radius: var(--custom-border-radius) 0 0
-                    var(--custom-border-radius);
+                border-radius: var(--custom-border-radius) 0 0 var(--custom-border-radius);
                 font-weight: bold;
                 z-index: 2;
+            }
+
+            >div {
                 transform: translateX(var(--custom-outline));
             }
 
-            > button {
-                padding-left: var(--custom-highlight);
-                color: inherit;
+            >button {
+                box-shadow: -.25em 0 .25em #0007 inset;
             }
 
             &.opposite {
-                > div {
-                    border: var(--custom-outline) solid
-                        var(--custom-color-highlight-back);
+
+                >button,
+                >div {
+                    border: var(--custom-outline) solid var(--custom-color-border);
                     border-left: none;
-                    border-right: var(--custom-highlight) solid
-                        var(--custom-color-highlight-back);
-                    border-radius: 0 var(--custom-border-radius)
-                        var(--custom-border-radius) 0;
+                    border-right: var(--custom-highlight-edge) solid var(--custom-color-border);
+                    border-radius: 0 var(--custom-border-radius) var(--custom-border-radius) 0;
+                }
+
+                >div {
                     transform: translateX(calc(0px - var(--custom-outline)));
                 }
 
-                > button {
-                    padding-left: 0;
-                    padding-right: var(--custom-highlight);
-                    color: inherit;
+                >button {
+                    box-shadow: .25em 0 .25em #0007 inset;
                 }
             }
         }
     }
 
-    > main {
+    >main {
         flex: 1 1 auto;
         padding: 0.5em;
         background: var(--custom-color-back);
         color: var(--custom-color-text);
-        border-radius: 0 var(--custom-border-radius) var(--custom-border-radius)
-            var(--custom-border-radius);
+        border-radius: 0 var(--custom-border-radius) var(--custom-border-radius) var(--custom-border-radius);
         border: var(--custom-outline) solid var(--custom-color-highlight-back);
     }
 
-    > header {
+    >header {
         flex: 0 0 auto;
         display: flex;
         flex-direction: row;
@@ -91,52 +94,60 @@
         flex-wrap: wrap-reverse;
         padding: 0;
         z-index: 1;
+        gap: 2px;
         color: inherit;
 
         &.opposite {
             order: 2;
 
-            > div {
-                border-bottom: var(--custom-highlight) solid
-                    var(--custom-color-highlight-back);
+            >button,
+            >div {
+                border-bottom: var(--custom-highlight-edge) solid var(--custom-color-border);
                 border-top: none;
-                border-radius: 0 0 var(--custom-border-radius)
-                    var(--custom-border-radius);
+                border-radius: 0 0 var(--custom-border-radius) var(--custom-border-radius);
+            }
+
+            >div {
                 transform: translateY(calc(0px - var(--custom-outline)));
             }
 
-            > button {
-                padding-top: 0;
-                padding-bottom: var(--custom-highlight);
+            >button {
+                /* Stick to the panel: because of wrap-reverse, the end is on its side. */
+                align-self: flex-end;
+                box-shadow: 0 .25em .25em #0007 inset;
             }
         }
 
-        > div {
+        >button,
+        >div {
+            font: inherit;
             background: var(--custom-color-back);
             color: var(--custom-color-text);
-            border: var(--custom-outline) solid
-                var(--custom-color-highlight-back);
-            border-top: var(--custom-highlight) solid
-                var(--custom-color-highlight-back);
+            border: var(--custom-outline) solid var(--custom-color-border);
+            border-top: var(--custom-highlight-edge) solid var(--custom-color-border);
             border-bottom: none;
-            border-radius: var(--custom-border-radius)
-                var(--custom-border-radius) 0 0;
+            border-radius: var(--custom-border-radius) var(--custom-border-radius) 0 0;
             font-weight: bold;
             z-index: 2;
+        }
+
+        >div {
             transform: translateY(var(--custom-outline));
         }
 
-        > button {
-            font: inherit;
-            color: inherit;
+        >button {
             cursor: pointer;
+            /*
+             * No visible border, but it still takes the space of the outline,
+             * to keep the same size when the tab becomes the current one.
+             * Only the highlight makes the current tab bigger.
+             */
+            --custom-color-border: transparent;
+            --custom-highlight-edge: var(--custom-outline);
             transition: all 0.2s;
-            opacity: 0.6;
-            background: none;
-            border: none;
-            box-shadow: none;
-            padding-top: var(--custom-highlight);
-            color: inherit;
+            /* The shadow is always on the side of the panel. */
+            box-shadow: 0 -.25em .25em #0007 inset;
+            filter: brightness(75%);
 
             &:hover,
             &:active {
@@ -145,7 +156,7 @@
             }
         }
 
-        > * {
+        >* {
             margin: 0;
             padding: 0 0.5em;
             display: flex;
@@ -154,8 +165,8 @@
             justify-content: flex-start;
             align-items: center;
             gap: 1em;
-            height: calc(2em + var(--custom-highlight));
-            max-height: calc(2em + var(--custom-highlight));
+            height: calc(2em + var(--custom-highlight-edge));
+            max-height: calc(2em + var(--custom-highlight-edge));
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
